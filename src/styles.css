@@ -1,0 +1,105 @@
+/* Campus Device Loans: the free count is styled as an equipment asset label, the one bold element */
+:root {
+  --paper: #f4f6f7;
+  --surface: #ffffff;
+  --ink: #1d2b36;
+  --muted: #56646f;
+  --line: #d3dbe0;
+  --label: #f2c230;       /* asset-label yellow */
+  --label-ink: #2a2300;
+  --good: #24704a;
+  --bad: #a8261c;
+  --focus: #1f5fbf;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #2c4252; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.button--quiet { background: transparent; color: var(--ink); }
+.button--quiet:hover:not(:disabled) { background: var(--surface); }
+
+.page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+.masthead {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+  padding-bottom: 1.25rem; border-bottom: 3px solid var(--ink);
+}
+.masthead__title { margin: 0; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.01em; }
+.masthead__user { display: flex; gap: 0.75rem; align-items: center; }
+
+.tabs { display: flex; gap: 0.25rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
+.tabs__tab { background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0.5rem 0.9rem; }
+.tabs__tab:hover:not(:disabled) { background: transparent; color: var(--ink); }
+.tabs__tab[aria-current='page'] { color: var(--ink); border-bottom-color: var(--ink); }
+
+h2 { font-size: 1.35rem; margin: 2rem 0 0.25rem; }
+.lede { margin: 0 0 1.25rem; color: var(--muted); max-width: 62ch; }
+.quiet { color: var(--muted); font-size: 0.95rem; }
+
+.devices, .loans { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.device, .loan { display: grid; align-items: center; gap: 0.5rem 1rem; padding: 0.9rem 1rem; border-top: 1px solid var(--line); }
+.device:first-child, .loan:first-child { border-top: 0; }
+.device { grid-template-columns: 1fr auto auto; }
+.device__name { display: flex; flex-direction: column; }
+.device__model { font-weight: 700; font-size: 1.1rem; }
+.device__meta { color: var(--muted); font-size: 0.95rem; }
+.device__problem { grid-column: 1 / -1; margin: 0; color: var(--bad); font-weight: 700; }
+
+/* The asset label: a printed sticker with a punched hole */
+.tag {
+  position: relative;
+  padding: 0.3rem 0.8rem 0.3rem 1.6rem;
+  background: var(--label);
+  color: var(--label-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.tag::before {
+  content: '';
+  position: absolute; left: 0.55rem; top: 50%;
+  width: 0.45rem; height: 0.45rem; margin-top: -0.225rem;
+  border-radius: 50%; background: var(--surface);
+}
+.tag--none { background: var(--line); color: var(--muted); }
+
+.loan { grid-template-columns: 9rem 1fr auto auto; }
+.loan__status { font-weight: 700; }
+.loan--reserved .loan__status { color: var(--ink); }
+.loan--collected .loan__status { color: var(--good); }
+.loan--returned { color: var(--muted); }
+
+/* The confirmation reads like a loan slip from the desk */
+.slip { margin: 0 0 1.5rem; padding: 1rem 1.25rem; background: var(--surface); border: 2px dashed var(--ink); border-radius: var(--radius); }
+.slip p { margin: 0.2rem 0; }
+.slip__title { font-weight: 700; font-size: 1.15rem; }
+
+.notice { margin: 0 0 1rem; padding: 0.75rem 1rem; border-left: 4px solid var(--ink); background: var(--surface); }
+.notice--error { border-left-color: var(--bad); color: var(--bad); font-weight: 700; }
+
+@media (max-width: 40rem) {
+  .device { grid-template-columns: 1fr auto; }
+  .device button { grid-column: 1 / -1; justify-self: start; }
+  .loan { grid-template-columns: 1fr; }
+  .loan button { justify-self: start; }
+}

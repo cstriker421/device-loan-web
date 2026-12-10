@@ -1,0 +1,87 @@
+name: Build, test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  STORAGE_ACCOUNT: dltestgdmweb
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      # One build for every environment: settings come from config.json, written at deploy time
+      - name: Build
+        run: npm run build
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-site
+          path: dist/
+
+  deploy-test:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-test
+    permissions:
+      id-token: write # lets the job ask GitHub for a token that Azure trusts
+      contents: read
+    steps:
+      - name: Download the site
+        uses: actions/download-artifact@v4
+        with:
+          name: web-site
+          path: site
+
+      - name: Write the Test settings
+        run: |
+          cat > site/config.json <<'JSON'
+          {
+            "catalogueApiUrl": "https://deviceloan-test-gdm-func.azurewebsites.net",
+            "loanApiUrl": "https://deviceloan-test-gdm-loan-func.azurewebsites.net",
+            "auth0Domain": "dev-a6nulw4f1wpph0b3.us.auth0.com",
+            "auth0ClientId": "5KbbrJwakgvJ6W1bMsWzYiIrye943nUQ",
+            "auth0Audience": "https://deviceloan.api"
+          }
+          JSON
+
+      - name: Sign in to Azure (OIDC, no stored password)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload to the static website
+        run: |
+          az storage blob upload-batch --account-name "$STORAGE_ACCOUNT" --auth-mode login \
+            --destination '$web' --source site --overwrite --only-show-errors --output none
+
+      - name: Smoke test
+        run: |
+          URL=$(az storage account show -n "$STORAGE_ACCOUNT" --query primaryEndpoints.web -o tsv)
+          echo "Checking $URL"
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$URL" | grep -q '<div id="root">'
+          curl --fail --silent --show-error "${URL}config.json" | grep -q '"loanApiUrl"'
+          echo "The site and its settings are being served"

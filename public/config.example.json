@@ -1,0 +1,7 @@
+{
+  "catalogueApiUrl": "https://deviceloan-test-gdm-func.azurewebsites.net",
+  "loanApiUrl": "https://deviceloan-test-gdm-loan-func.azurewebsites.net",
+  "auth0Domain": "dev-a6nulw4f1wpph0b3.us.auth0.com",
+  "auth0ClientId": "5KbbrJwakgvJ6W1bMsWzYiIrye943nUQ",
+  "auth0Audience": "https://deviceloan.api"
+}
