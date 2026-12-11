@@ -27,7 +27,28 @@ jobs:
         run: npm ci
 
       - name: Run tests with coverage
-        run: npm run test:coverage
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -o pipefail
+          npm run test:coverage 2>&1 | tee test-output.txt
+
+      # This Vitest version writes no job summary of its own, so build one from its output
+      - name: Write the test summary
+        if: always()
+        run: |
+          {
+            echo "## Test report (Vitest)"
+            echo
+            grep -E '^\s*(Test Files|Tests)\s' test-output.txt | sed -E 's/^\s+//; s/^/- /'
+            echo
+            echo "<details><summary>Coverage</summary>"
+            echo
+            echo '```'
+            sed -n '/Coverage report from v8/,$p' test-output.txt
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # One build for every environment: settings come from config.json, written at deploy time
       - name: Build
