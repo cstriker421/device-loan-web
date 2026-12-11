@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results.json --coverage.reporter=text --coverage.reporter=json-summary"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.31.0",

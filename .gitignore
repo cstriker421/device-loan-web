@@ -2,3 +2,4 @@ node_modules/
 dist/
 coverage/
 public/config.json
+test-results.json
